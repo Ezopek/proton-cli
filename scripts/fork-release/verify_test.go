@@ -175,6 +175,15 @@ func TestReadToolIdentity(t *testing.T) {
 			t.Fatalf("blobs %+v", got)
 		}
 	})
+	t.Run("a toolchain line of go.mod is the Go version the record names", func(t *testing.T) {
+		s, e := vfTree(t, func(files map[string]string) {
+			files["go.mod"] = vfGoMod + "\ntoolchain go1.27.4\n"
+		})
+		got, err := readToolIdentity(s.adapter(), e)
+		if err != nil || got.GoVersion != "1.27.4" {
+			t.Fatalf("got %+v, %v", got, err)
+		}
+	})
 	t.Run("the tree of the commit is read, never the working tree", func(t *testing.T) {
 		s, e := vfTree(t, nil)
 		s.write("go.mod", "module m\ngo 9.9.9\n")

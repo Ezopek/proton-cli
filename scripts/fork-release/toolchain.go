@@ -120,6 +120,39 @@ func goDirective(goMod []byte) (string, error) {
 	return version, nil
 }
 
+// effectiveGoVersion returns the Go version a build of go.mod uses: the version
+// of its one toolchain line when it has one (the go command and actions/setup-go
+// both select it over the go directive), otherwise the go directive. A toolchain
+// line that is repeated or is not "go" and a version refuses.
+func effectiveGoVersion(goMod []byte) (string, error) {
+	version, err := goDirective(goMod)
+	if err != nil {
+		return "", err
+	}
+	var count int
+	for _, line := range strings.Split(string(goMod), "\n") {
+		if i := strings.Index(line, "//"); i >= 0 {
+			line = line[:i]
+		}
+		fields := strings.Fields(line)
+		if len(fields) == 0 || fields[0] != "toolchain" {
+			continue
+		}
+		count++
+		if len(fields) != 2 || !strings.HasPrefix(fields[1], "go") || !toolchainVersionPattern.MatchString(fields[1][2:]) {
+			return "", errors.New("the toolchain line of go.mod is malformed")
+		}
+		version = fields[1][2:]
+	}
+	if count > 1 {
+		return "", errors.New("go.mod has more than one toolchain line")
+	}
+	return version, nil
+}
+
+// toolchainVersionPattern is the dotted number of a toolchain line.
+var toolchainVersionPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`)
+
 // lockKey is a key of devbox.lock's packages that the check looks at.
 type lockKey struct {
 	name       string

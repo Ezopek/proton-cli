@@ -227,3 +227,35 @@ func TestCheckToolchainAt(t *testing.T) {
 		}
 	})
 }
+
+func TestEffectiveGoVersion(t *testing.T) {
+	good := map[string]struct{ mod, want string }{
+		"the go directive when there is no toolchain line": {"module m\ngo 1.27.3\n", "1.27.3"},
+		"the toolchain line over the go directive":         {"module m\ngo 1.27.3\n\ntoolchain go1.27.4\n", "1.27.4"},
+		"a toolchain line with a comment and CRLF":         {"module m\r\ngo 1.27.3\r\ntoolchain go1.27.4 // newer\r\n", "1.27.4"},
+		"a toolchain word only in a comment":               {"module m\ngo 1.27.3\n// toolchain go9.9.9\n", "1.27.3"},
+	}
+	for name, c := range good {
+		t.Run(name, func(t *testing.T) {
+			got, err := effectiveGoVersion([]byte(c.mod))
+			if err != nil || got != c.want {
+				t.Fatalf("got %q, %v, want %q", got, err, c.want)
+			}
+		})
+	}
+	bad := map[string]string{
+		"no go directive":         "module m\ntoolchain go1.27.4\n",
+		"two toolchain lines":     "module m\ngo 1.27.3\ntoolchain go1.27.4\ntoolchain go1.27.4\n",
+		"toolchain default":       "module m\ngo 1.27.3\ntoolchain default\n",
+		"toolchain without a dot": "module m\ngo 1.27.3\ntoolchain go1\n",
+		"toolchain extra token":   "module m\ngo 1.27.3\ntoolchain go1.27.4 extra\n",
+		"empty toolchain line":    "module m\ngo 1.27.3\ntoolchain\n",
+	}
+	for name, mod := range bad {
+		t.Run("refuses "+name, func(t *testing.T) {
+			if got, err := effectiveGoVersion([]byte(mod)); err == nil {
+				t.Fatalf("got %q, want a refusal", got)
+			}
+		})
+	}
+}
