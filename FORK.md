@@ -155,7 +155,13 @@ Gaps are tracked as issues in this repository. Each patch:
 - fits Upstream's scope rule of web-client parity, which every calendar gap in the MCP PRD does;
 - is offered Upstream as an issue or PR at the same time as it ships here.
 
-Exception, by the operator's decision of 2026-11-09: the Pass patches (`patch/pass-secret-frames`, `patch/pass-skipped-vault`) are, for now, not offered Upstream. The branches stay clean contribution branches so they can be offered later.
+Exception, by the operator's decision of 2026-11-09: the Pass patches are not offered Upstream as pull requests, for now. The branches stay clean contribution branches so they can be offered later. Each is offered Upstream as a feature-request issue, and the issue is the link:
+
+| Patch branch | Upstream issue |
+|---|---|
+| `patch/pass-secret-frames` (secret fields on stdin) | [roman-16/proton-cli#30](https://github.com/roman-16/proton-cli/issues/30) |
+| `patch/pass-skipped-vault` (a vault that cannot be read is reported as skipped) | [roman-16/proton-cli#31](https://github.com/roman-16/proton-cli/issues/31) |
+| `patch/pass-trash-list-vault` (trash listing per vault) | [roman-16/proton-cli#32](https://github.com/roman-16/proton-cli/issues/32) |
 
 The fork does not wait for Upstream. How far it may diverge is the operator's judgment, based on how Upstream responds.
 
