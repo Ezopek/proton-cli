@@ -132,11 +132,11 @@ func blobOf(entries []treeEntry, path string) (string, bool) {
 }
 
 // readToolIdentity reads the tool identity from the tree of the commit e, never
-// the working tree: the Go version of go.mod, the Go and GoReleaser versions of
-// devbox.lock, the workflow's GoReleaser pin and the blob ids of .goreleaser.yaml
-// and devbox.lock. The toolchain check must pass with that pin, so the versions
-// are the ones it vouches for. Anything missing, unreadable, malformed or
-// inconsistent refuses.
+// the working tree: the Go version a build of go.mod uses (its toolchain line,
+// else its go directive), the GoReleaser version of the workflow's pin, and the
+// blob ids of .goreleaser.yaml and devbox.lock. The toolchain check must pass
+// with that pin. Anything missing, unreadable, malformed or inconsistent
+// refuses.
 func readToolIdentity(g gitRepo, e string) (toolIdentity, error) {
 	paths := []string{"go.mod", "devbox.lock", goreleaserPath, forkReleasePath}
 	entries, err := g.Tree(e, paths)
@@ -170,9 +170,9 @@ func readToolIdentity(g gitRepo, e string) (toolIdentity, error) {
 		}
 		return toolIdentity{}, verifyRefusal("the toolchain check failed")
 	}
-	goVersion, err := goDirective(goMod)
+	goVersion, err := effectiveGoVersion(goMod)
 	if err != nil {
-		return toolIdentity{}, verifyRefusal("go.mod has no usable go directive")
+		return toolIdentity{}, verifyRefusal("go.mod has no usable Go version: " + err.Error())
 	}
 	return toolIdentity{
 		GoVersion:         goVersion,
