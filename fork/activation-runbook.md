@@ -1179,8 +1179,8 @@ done < "$WORK/heads.txt"
 
 Pass: `total_count` equals `enumerated`, and every path in the union is accounted
 for by this list: `.github/workflows/ci.yml`, `.github/workflows/fork-gate.yml`,
-`.github/workflows/fork-release.yml`, and the four Upstream paths (`release.yml`, `openapi-sync.yml`, `stats.yml`,
-`web.yml` under `.github/workflows/`). A GitHub-managed dynamic workflow in the
+`.github/workflows/fork-release.yml`, and the five Upstream paths (`release.yml`, `openapi-sync.yml`, `stats.yml`,
+`web.yml`, `apt.yml` under `.github/workflows/`). A GitHub-managed dynamic workflow in the
 API list is accounted for only as section 4 says. Stop: any other path; a
 branch that cannot be read.
 
