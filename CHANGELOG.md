@@ -6,6 +6,132 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Adding a version section here is what publishes a release, so this file is the one place a version is decided: see [Releases](CONTRIBUTING.md#releases). Versions that shipped before this file existed are on the [releases page](https://github.com/roman-16/proton-cli/releases).
 
+## [5.6.0] - 2026-11-23
+
+### Changed
+
+- **Breaking.** The published `openapi.yaml` gives every operation an ID of its own: operations that shared one carry their app or their item, such as `calendarAcceptInvitation` and `getPassShareByShareId`. Regenerate anything built from the spec.
+- The published `openapi.yaml` documents 119 more operations, among them delegated access, personal access tokens, payments and Proton VPN for business.
+
+### Fixed
+
+- Every command that opens a share link, by `--link` or as a link saved with `drive shared add`, failed with `The link does not exist any more, or has expired.` Proton retired the endpoint behind it.
+- Request bodies in the published `openapi.yaml` listed the arguments of the function that builds a request rather than the fields it sends, and 102 listed none.
+
+## [5.5.0] - 2026-11-13
+
+### Highlights
+
+- **Signing out ends the session** - `account logout` and `account profiles delete` end the session at Proton, so a copy of the session file stops working too.
+- **Signed releases** - `proton update` installs only a release signed with the key that signs the APT repository, and each release carries `checksums.txt.sig` for checking a download by hand.
+
+### Added
+
+- `checksums.txt.sig` on every release, a signature over `checksums.txt` from the key that signs the APT repository.
+- `account logout --local` and `account profiles delete --local` remove a session from this machine only, leaving it valid at Proton.
+
+### Changed
+
+- **Breaking.** `account logout` ends the session at Proton instead of only removing it from this machine, and `--revoke` is gone. When Proton cannot be reached, the profile keeps its session and the command fails. Remove `--revoke` from scripts that pass it.
+- `account profiles delete` ends the profile's session at Proton before removing it.
+- `proton update` installs a release only when it carries a signature from the proton-cli release key, and refuses 5.4.0 and earlier, which have none.
+- An expired session says so and names the command that signs in again.
+- A damaged or unreadable session file is reported as such instead of as not being signed in.
+- A flag given a value it cannot take says what it expects, such as `must be an integer`, instead of showing a Go parse error.
+- Building from source needs Go 1.27.3 or newer.
+
+### Fixed
+
+- A renewed session that could not be saved was lost without a word, and the next command failed with an expired session. It now warns that the next command will need a new sign-in.
+- Commands sharing a profile could renew its session at the same moment, and one would fail with an expired session. They now take turns.
+- A command still running when you signed out, such as `mail messages watch`, wrote the session back and signed you in again.
+- Links wrapped by Proofpoint URL Defense turned each underscore in the address into `/`, so they pointed at the wrong page.
+- A malformed message, key or signature from somebody else could crash the command reading it. Now it is refused.
+
+### Security
+
+- Releases are built with Go 1.27.4 and golang.org/x/net 0.62.0, which carry fixes to HTTP, TLS, certificate checks and HTML parsing that 5.4.0 was built without.
+- A saved session is sent only to the API it was signed in at, and never across a redirect to another host.
+
+## [5.4.0] - 2026-11-03
+
+### Highlights
+
+- **See who is coming** - `calendar events get` shows each attendee's answer. Answers that guests outside Proton send by email are recorded when you read them with `mail messages get`.
+- **A copy that keeps what you delete** - `account export` keeps the events, contacts and Pass items you delete in Proton, so putting the copy back brings them back.
+
+### Added
+
+- `calendar events get` shows each attendee's answer: `accepted`, `tentative`, `declined` or `pending`.
+- `mail messages get` and `mail conversations get` record an answer to an invitation you sent on your event. `--dry-run` shows the answer without recording it.
+
+### Changed
+
+- **Breaking.** `attendees` in the JSON of `calendar events get` and `events list` holds objects with `answer`, `email` and `role` instead of addresses with `:optional` after them. Read the address from `.attendees[].email`.
+- **Breaking.** `account export` refuses a locked Pass archive when it runs without the passphrase the archive was locked with, instead of replacing the archive. Move the archive away to start one with a new passphrase.
+- `account export` keeps events, contacts and Pass items you deleted in Proton.
+- `calendar events export` and the calendars `account export` writes carry each attendee's answer.
+
+### Fixed
+
+- `calendar events list --keyword` with a calendar index stopped finding an event that changed after the index was made.
+
+### Security
+
+- A locked Pass archive from `account export` no longer has a fingerprint of each item stored beside it, which let a guessed password be checked without the passphrase.
+
+## [5.3.0] - 2026-10-30
+
+### Highlights
+
+- **A copy of your whole account** - `account export --dest-dir DIR` writes your mail, files, photos, calendars, contacts and Pass into one directory. Running it again continues a run that stopped, or brings the copy up to date.
+- **Folder downloads you can resume** - running `drive items download --recursive` again skips what already arrived, and every Drive download keeps the modification time it has in Drive.
+
+### Added
+
+- `account export --dest-dir DIR` writes the account to a directory: mail as `.eml` files that Proton's Mail Export Tool restores, Drive files, computers and photos, a `.ics` per calendar you own, `contacts.vcf` and the Pass archive. Running it again fetches only what is missing or changed, and naming apps such as `mail drive` exports only those.
+- `calendar events export --all` exports every event, in a file named after the calendar.
+- `drive photos download` takes several photos, or picks them with `--album`, `--tag` or `--all`.
+
+### Changed
+
+- `drive items download --recursive` skips a file already there with the size and modification time it has in Drive, and refuses one that differs before downloading anything. `--force` still downloads everything.
+- `drive items download` and `drive photos download` give each file the modification time it has in Drive.
+- `drive items download --recursive` passes over Proton Docs and Sheets and says how many. Downloading one on its own is refused.
+
+## [5.2.0] - 2026-10-28
+
+### Highlights
+
+- **Proton Meet** - `meet meetings` schedules, moves and deletes your meetings, and `meet rooms` keeps rooms and your personal room. Each prints the link people join by.
+- **Meet links on calendar events** - `calendar events create --meet` gives an event a Proton Meet link, and events with guests get one by default, as in Proton's apps. Editing an event keeps the link it has.
+
+### Added
+
+- `meet meetings` lists, shows, schedules, moves, renames and deletes Proton Meet meetings. `get` and `create` print the link; a listing never does.
+- `meet rooms` lists, shows, creates, renames and deletes rooms, and `rooms rotate personal` gives your personal room a new link, once every 24 hours.
+- `calendar events create --meet` gives a new event a Proton Meet link and prints it. `events update --meet` gives an existing event one, and `--no-meet` takes it off and deletes its meeting.
+- `calendar events get` shows an event's Proton Meet or Zoom call as `Video call`, and JSON carries `video_call`.
+- `calendar settings set auto-add-meet-links on|off`, and `settings get` shows it.
+
+### Changed
+
+- **Breaking.** `calendar events create` with an `--attendee` gives the event a Proton Meet link while `auto-add-meet-links` is on, which is Proton's default. `--no-meet` leaves it out.
+- **Breaking.** An event's description in `calendar events get`, `events list` and their JSON leaves out the join instructions of its video call. Read the link from `video_call.url` in `events get`.
+- `calendar events update --title` renames the event's Proton Meet meeting too.
+- `calendar events update --meet` and `--no-meet` email attendees outside Proton the change.
+- `calendar events export` writes each event's video call and the properties other apps stored on it.
+- `proton skill` covers Proton Meet. Print it again wherever an agent keeps a copy.
+
+### Removed
+
+- `tentative` for `--status` on `calendar events create` and `update`. An event is `confirmed` or `cancelled`.
+
+### Fixed
+
+- `calendar events update` dropped an event's Proton Meet or Zoom link, and anything else another app had stored on it.
+- An invitation its organizer cancelled read as `confirmed`, and `calendar reminders` still raised it.
+
 ## [5.1.0] - 2026-10-15
 
 ### Highlights

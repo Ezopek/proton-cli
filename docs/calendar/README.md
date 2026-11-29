@@ -68,7 +68,7 @@ proton calendar events update Offsite --all-day
 proton calendar events update Offsite --all-day=false --start 2026-07-01T09:00 --end 2026-07-01T17:00
 ```
 
-`--status` says whether the event is going ahead: `confirmed`, `tentative` or `cancelled`. Cancelling this way keeps the event and its history, which `delete` does not.
+`--status` says whether the event is going ahead: `confirmed` or `cancelled`. Cancelling this way keeps the event and its history, which `delete` does not.
 
 ### Colour
 
@@ -92,6 +92,44 @@ A colour per event is a paid feature. On a free account the colour is stored and
 Proton users are added directly. External addresses get an emailed invitation.
 
 A bare address invites somebody as required, and `--attendee jane@example.com:optional` as optional. A value that is not an address, or a role other than `optional` or `required`, is refused before anything is sent.
+
+`events get` lists each attendee with their answer: `accepted`, `tentative`, `declined` or `pending`. With `--output json` each attendee carries `answer`, `email` and `role`.
+
+```console
+$ proton calendar events get "Design review"
+Title:      Design review
+Start:      2026-04-20 10:00
+End:        2026-04-20 10:45
+Duration:   45m
+Status:     confirmed
+Organizer:  alice@proton.me
+Attendees:  jane@example.com (accepted)
+            bob@example.com (optional, tentative)
+            carol@proton.me (pending)
+Calendar:   Work
+ID:         4f2a1b9c/8d3e7a21
+```
+
+Somebody outside Proton answers by email. Reading that email with `proton mail messages get` or `proton mail conversations get` records the answer on your event, and so does opening it in Proton Mail. `--dry-run` shows the answer without recording it.
+
+An answer stays out of the event, with a note saying why, when it is about one occurrence, about another version of the event, or older than the answer already recorded. An answer from somebody who is not invited is left out too.
+
+### Proton Meet links
+
+`--meet` gives an event a Proton Meet link, printed below the confirmation. `--no-meet` takes it off again.
+
+```bash
+proton calendar events create --title "Design review" --start 2026-11-03T10:00 --duration 30m --meet
+proton calendar events update "Design review" --no-meet
+```
+
+An event with an `--attendee` gets a link without `--meet` while `auto-add-meet-links` is on, as it is unless you turned it off. `--no-meet` leaves the link out of one event, and `proton calendar settings set auto-add-meet-links off` out of all of them.
+
+`events get` shows an event's call as `Video call`, whichever service it is on. A listing never shows one.
+
+Only the organizer adds or removes a link, and an event holds one call. Changing an event keeps its link, and renaming it renames its meeting. Taking the link off a whole event deletes its meeting.
+
+A meeting made for an event is not among the ones `proton meet meetings list` shows. `proton meet meetings get` opens it by its whole link, as [Meet](../meet/README.md) shows.
 
 ### Recurrence
 
@@ -227,11 +265,12 @@ The last column is the sentence a notification would say, which is `says` in JSO
 
 ```bash
 proton calendar events export --after 2026-01-01 --before 2026-12-31 --dest year.ics
+proton calendar events export --calendar Work --all --dest-dir .
 proton calendar events import holidays.ics
 curl -s https://example.com/team.ics | proton calendar events import -
 ```
 
-A recurring series is exported **once** with its rule rather than expanded, so another client reads it back as the same series. Reminders travel as `VALARM` components. An event that cannot be decrypted is left out rather than written as a stub.
+Without `--after` or `--before` an export covers the next 30 days; `--all` covers every event, in a file named after the calendar. A recurring series is exported **once**, with its rule, rather than expanded. Reminders travel as `VALARM` components. An event that cannot be decrypted is left out rather than written as a stub.
 
 An event's own colour travels as a `COLOR` property, so a round trip keeps it. On the way in, a colour the file names in CSS - `tomato`, `#FF6347` - becomes the nearest of the twenty accent colours.
 
@@ -398,6 +437,6 @@ proton calendar settings set primary-timezone Europe/Vienna
 | Key | Values |
 | --- | --- |
 | `view` | `day`, `week`, `month`, `year`, `planning` |
-| `week-numbers` · `auto-detect-timezone` · `show-secondary-timezone` · `auto-import-invite` | `off`, `on` |
+| `week-numbers` · `auto-detect-timezone` · `show-secondary-timezone` · `auto-import-invite` · `auto-add-meet-links` | `off`, `on` |
 | `primary-timezone` · `secondary-timezone` | An IANA zone |
 | `invite-locale` | A language, such as `en_US` |

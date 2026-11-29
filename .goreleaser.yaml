@@ -4,11 +4,6 @@ before:
   hooks:
     - bash scripts/gen-completions.sh
 
-# The program is `proton`; the project, and so every artifact name, is
-# proton-cli. An install answers to both names: `proton` is the file,
-# `proton-cli` is a link beside it that each channel below creates.
-#
-# Unix and Windows build separately only so their archives can differ.
 # An archive cannot carry a link, and winget shims exactly the
 # executables the release declares, so the Windows zip carries the
 # second name as a small launcher instead. Nothing on Unix needs it:
@@ -60,9 +55,6 @@ archives:
     ids: [unix, windows]
     formats: [binary]
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
-  # Per-platform archives bundling the binary, license, and completions.
-  # Consumed by the AUR, Homebrew, and winget packages, and offered as a
-  # direct download next to the raw binaries above.
   - id: archive
     ids: [unix]
     formats: [tar.gz]

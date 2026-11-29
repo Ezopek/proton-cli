@@ -6,8 +6,6 @@ A refusal that comes from Proton rather than from proton-cli belongs to [Trouble
 
 ## Known gaps
 
-**An update cannot be verified offline.** `proton update` checks the download against `checksums.txt` from the same release, and neither is signed. An install from a package manager is verified by the package manager.
-
 **Only a security key you plug in can be registered.** `proton account settings security-keys create` registers a key over USB. A built-in authenticator - Windows Hello, Touch ID, a machine's own secure element - and a passkey held in a phone are registered in [Proton's own settings](https://account.proton.me).
 
 **Post-quantum keys are read, never generated or imported.** An account that opted in during Proton's rollout signs in, and mail and shares reach others who opted in. Turning the setting on is done in Proton's own settings. On such an account, adding an address and generating a key are refused, and a post-quantum key file is imported in a Proton client.
@@ -22,13 +20,17 @@ A refusal that comes from Proton rather than from proton-cli belongs to [Trouble
 
 **A regular expression rule on a login's URL is set in a Pass app.** `proton pass items get` shows one, and `--url` takes every other rule ([Pass](../pass/README.md#choose-where-a-login-fills-in)).
 
+**A meeting's or a room's waiting room is turned on in Proton Meet.** `proton meet` makes and changes meetings and rooms without one.
+
+**A personal room is made the first time you open Proton Meet.** Until then `proton meet rooms get personal` finds none.
+
 **A Drive filter over a large tree is slow.** Narrow it with `--scope`, or index the tree once with `proton index create drive` ([Local index](../index/README.md)).
 
 ## Out of scope
 
-proton-cli mirrors the Proton web clients for Mail, Drive, Calendar, Pass and Contacts.
+proton-cli mirrors the Proton web clients for Mail, Drive, Calendar, Pass, Meet and Contacts.
 
-Other Proton products are not covered: VPN, Wallet, Docs, Meet, Lumo and Authenticator. Proton VPN has [its own CLI](https://protonvpn.com/support/linux-vpn-tool).
+Other Proton products are not covered: VPN, Wallet, Docs, Lumo and Authenticator. Proton VPN has [its own CLI](https://protonvpn.com/support/linux-vpn-tool).
 
 Endpoints that exist in the API but have no equivalent action in a web client are also out of scope.
 

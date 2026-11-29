@@ -11,9 +11,10 @@ Where a command shows `REF`, pass a full ID, the eight-character short ID a list
 | Command | What it does |
 | --- | --- |
 | [`proton account delete`](../account/account.md#delete) | Delete the account and everything in it |
+| [`proton account export`](../account/account.md#export) | Write a copy of the account to a directory |
 | [`proton account get`](../account/account.md#get) | Show the account, its storage and this machine's session |
 | [`proton account login`](../account/account.md#login) | Sign in and save the session for this profile |
-| [`proton account logout`](../account/account.md#logout) | Discard the saved session for this profile |
+| [`proton account logout`](../account/account.md#logout) | Sign out, ending the session at Proton |
 | [`proton account breaches disable`](../account/breaches.md#disable) | Turn Dark Web Monitoring off |
 | [`proton account breaches enable`](../account/breaches.md#enable) | Turn Dark Web Monitoring on |
 | [`proton account breaches get`](../account/breaches.md#get) | Show one breach, and what it exposed |
@@ -191,7 +192,7 @@ Where a command shows `REF`, pass a full ID, the eight-character short ID a list
 | [`proton drive photos albums share update`](../drive/photos.md#albums-share-update) | Change what somebody may do with an album |
 | [`proton drive photos albums update`](../drive/photos.md#albums-update) | Rename an album, or change its cover |
 | [`proton drive photos delete`](../drive/photos.md#delete) | Delete photos permanently |
-| [`proton drive photos download`](../drive/photos.md#download) | Download a photo |
+| [`proton drive photos download`](../drive/photos.md#download) | Download photos |
 | [`proton drive photos favorite`](../drive/photos.md#favorite) | Mark photos as favourites |
 | [`proton drive photos links create`](../drive/photos.md#links-create) | Make a link that opens a photo for anyone |
 | [`proton drive photos links get`](../drive/photos.md#links-get) | Show the link on a photo, URL and all |
@@ -354,6 +355,17 @@ Where a command shows `REF`, pass a full ID, the eight-character short ID a list
 | [`proton mail settings smtp-tokens delete`](../mail/settings.md#smtp-tokens-delete) | Stop a token working |
 | [`proton mail settings smtp-tokens get`](../mail/settings.md#smtp-tokens-get) | Show a token and where the device it is for connects |
 | [`proton mail settings smtp-tokens list`](../mail/settings.md#smtp-tokens-list) | List the tokens on the account |
+| [`proton meet meetings create`](../meet/meetings.md#create) | Schedule a meeting and print its link |
+| [`proton meet meetings delete`](../meet/meetings.md#delete) | Delete a meeting |
+| [`proton meet meetings get`](../meet/meetings.md#get) | Show one meeting, link and all |
+| [`proton meet meetings list`](../meet/meetings.md#list) | List your meetings |
+| [`proton meet meetings update`](../meet/meetings.md#update) | Rename a meeting, or move it to another time |
+| [`proton meet rooms create`](../meet/rooms.md#create) | Create a room and print its link |
+| [`proton meet rooms delete`](../meet/rooms.md#delete) | Delete a room |
+| [`proton meet rooms get`](../meet/rooms.md#get) | Show one room, link and all |
+| [`proton meet rooms list`](../meet/rooms.md#list) | List your rooms |
+| [`proton meet rooms rotate`](../meet/rooms.md#rotate) | Give your personal room a new link |
+| [`proton meet rooms update`](../meet/rooms.md#update) | Rename a room |
 | [`proton pass aliases contacts allow`](../pass/aliases.md#contacts-allow) | Let a contact's mail reach you again |
 | [`proton pass aliases contacts block`](../pass/aliases.md#contacts-block) | Stop a contact's mail reaching you |
 | [`proton pass aliases contacts create`](../pass/aliases.md#contacts-create) | Make an address that writes to somebody as the alias |

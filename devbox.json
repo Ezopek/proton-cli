@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.18.4/.schema/devbox.schema.json",
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.21.0/.schema/devbox.schema.json",
   "packages": {
     "actionlint":     "latest",
     "bun":            "latest",
@@ -9,6 +9,7 @@
     "golangci-lint":  "latest",
     "gopls":          "latest",
     "goreleaser":     "latest",
+    "govulncheck":    "latest",
     "jetbrains-mono": "latest",
     "jq":             "latest",
     "just":           "latest",

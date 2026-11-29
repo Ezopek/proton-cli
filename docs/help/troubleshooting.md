@@ -197,6 +197,35 @@ Signing in again as the same account is harmless, so an unattended job can run i
 proton account login --user "$ACCOUNT" --password-file "$CRED"
 ```
 
+## "Your session has expired"
+
+```console
+$ proton mail messages list
+Error: Your session has expired.
+Try:   proton account login
+```
+
+The session was ended at Proton, from another device or by signing out there. Sign in again.
+
+A command that renewed the session and could not save it warns first, and the next command then asks you to sign in:
+
+```console
+$ proton account sessions list
+! The renewed session could not be saved (open /home/you/.config/proton-cli/sessions/.default.json.1216707191: permission denied), so the next command will have to sign in again.
+```
+
+Make the directory writable again, then sign in.
+
+## "Your saved session is damaged"
+
+```console
+$ proton mail messages list
+Error: Your saved session is damaged.
+Try:   proton account login
+```
+
+The session file no longer reads as a session. Signing in again replaces it.
+
 ## It asks for my password again
 
 A few commands ask for your password even when you are signed in; they are listed in [Account](../account/README.md#commands-that-ask-for-the-password-again). They prompt, or take `--password-file` and `--password-file -`.
@@ -238,6 +267,10 @@ An account has rate limits. The sending quota on free accounts is the one most p
 A run that suddenly fails with exit `5` after working fine is almost always a rate limit, not a bug. Wait it out. A loop that acts on many things should sleep between iterations.
 
 A dropped connection or a server error is retried automatically for anything that only reads, and for signing in. Nothing that changes something is ever sent twice.
+
+## "You have recently created too many meetings"
+
+Proton limits how many meetings and rooms an account makes in a while, and the wait can last a day. Wait before running `proton meet meetings create` or `proton meet rooms create` again. A Proton Meet link on a calendar event is not limited this way.
 
 ## "Work is a label, not a folder"
 

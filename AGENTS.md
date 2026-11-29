@@ -7,6 +7,7 @@ This is an open-source CLI tool used by other people. All changes should conside
 - **Cross-platform** - must work on Linux, macOS, and Windows (amd64 + arm64)
 - **User-facing quality** - README, help text, and error messages should be clear and helpful
 - **Distribution** - binaries are published as GitHub Releases via GoReleaser; users install by downloading a binary or via `go install`. A release is caused by `CHANGELOG.md`, see below
+- **Release signing** - the `GPG_PRIVATE_KEY` secret signs both the APT repository and each release's `checksums.txt`, and its public half is embedded in `internal/selfmanage/release-key.asc` for `proton update`. Replacing the key means embedding the new one, and binaries built before that can no longer update themselves
 
 ## Feature Scope
 
@@ -16,7 +17,7 @@ The exception is a **local capability over what the user can already fetch**: so
 
 ## The changelog is the release button
 
-`CHANGELOG.md` is not documentation about releases, it is what causes them. A version section reaching `main` is a release request: CI passes, the Release workflow reads the newest section, and that version's tag, artifacts and release notes all follow from it. Nearly every merge adds no section and releases nothing.
+`CHANGELOG.md` is not documentation about releases, it is what causes them. A version section reaching `main` is a release request: CI passes, the Release workflow reads the newest section, and that version's tag, artifacts and release notes all follow from it. Nearly every push adds no section and releases nothing.
 
 - **There is no `[Unreleased]` section here, and adding one is not how to record a change.** The file gains a section only when a release is cut, written then from the commits since the last tag. Between releases it is not touched at all.
 - **Never add a version section unless the user asked for a release.** There is nowhere to park an entry: a section is a release.
@@ -87,6 +88,8 @@ Never start one to find out.
 5. **Packaging, when the release surface moved** - `just snapshot` builds every artifact a tag would, without publishing. Run it after touching `.goreleaser.yaml`, the completions or the embedded helpers.
 6. **Coverage, when the CLI's requests moved** - `just test-fast` fails when the CLI can send a request no test has ever sent, which is how an agent finds out. It is recorded by a live run, so it takes the `live-test` skill: **the coverage option over the same subset the change wanted confirmed** adds what it reached to `tests/api-coverage.golden`. The full coverage run rewrites the file, which is what it takes to *remove* a line a subset cannot know is stale. Either way the diff is committed, so it is read together. See [Testing](#testing).
 
+**After every push, watch the GitHub Actions runs it started until they finish** - `gh run list --commit "$(git rev-parse HEAD)"` finds them (a short SHA matches nothing), `gh run watch RUN --exit-status --compact` follows each - and report how they ended, the failing step for any that did not pass. A green CI run on `main` is what starts Release, so a push is not done when it leaves the machine.
+
 ## Testing
 
 There are **two tiers, and one thing separates them: does answering the question need Proton.** Nothing else - not a subscription, not which account, not how fast it is. `tests/AGENTS.md` is the whole story; the parts that decide what an agent may do:
@@ -137,7 +140,7 @@ Fork of Upstream proton-cli (Go, cobra, GoReleaser) that supplies the Backend bi
 
 ## Running and verifying
 
-- Run `just lint` and `just test-fast` with the versions pinned in `devbox.lock` (Go 1.27.0, golangci-lint 2.13.1) through `devbox shell` or `devbox run`; newer Go or golangci-lint fail `just lint` on unchanged code.
+- Run `just lint` and `just test-fast` with the versions pinned in `devbox.lock` (Go 1.27.3, golangci-lint 2.15.0) through `devbox shell` or `devbox run`; newer Go or golangci-lint fail `just lint` on unchanged code.
 - Check the fork version string on a GoReleaser artifact (`just snapshot` or a release), not on `just build`, which passes no ldflags and reports `dev`.
 
 <!-- /bmad:context -->

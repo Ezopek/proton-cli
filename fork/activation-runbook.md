@@ -75,8 +75,8 @@ Q4 risk note, and D2 if the Operator wants one before the first release.
 - A Linux or macOS shell with `bash`, `git`, `jq` (1.5 or newer) and the GitHub
   CLI `gh`, logged in as the Operator with admin rights on the repository.
 - `go` and `just` from the pinned toolchain through `devbox` (`devbox run`, or
-  `devbox shell`, inside a clone). Go 1.27.0, GoReleaser 2.17.1 and
-  golangci-lint 2.13.1 come from `devbox.lock`; a result from another toolchain
+  `devbox shell`, inside a clone). Go 1.27.3, GoReleaser 2.17.1 and
+  golangci-lint 2.15.0 come from `devbox.lock`; a result from another toolchain
   is not evidence.
 - Native Windows is not supported and was not tested. The Operator-side
   commands run a downloaded binary under a POSIX environment.
@@ -2336,6 +2336,7 @@ risk solved that is not.
 - **`FORK.md` wording.** The Releasing, Following Upstream and Conventions rules
   this runbook relies on are in `FORK.md` (merged 2026-11-07). If they disagree
   with this runbook, `FORK.md` wins and the runbook is corrected.
-- **Toolchain currency.** The accepted pin (Go 1.27.0, GoReleaser 2.17.1) is kept;
-  later Go point releases exist, so a binary built from it carries the 1.27.0
-  standard library. Moving the pin is its own reviewed change, not a gate here.
+- **Toolchain currency.** The accepted pin (Go 1.27.3, GoReleaser 2.17.1) is kept;
+  `go.mod` also names `toolchain go1.27.4`, which `actions/setup-go` installs
+  for a release build, so a binary built from it carries the 1.27.4 standard
+  library (read it with `go version -m`). Moving the pin is its own reviewed change, not a gate here.

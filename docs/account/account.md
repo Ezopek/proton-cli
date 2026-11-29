@@ -4,11 +4,13 @@ Your Proton account, its settings and your session.
 
 Every command under `proton account`, with the arguments and flags it takes. For these commands in use, see [the account guide](README.md).
 
-Holds `breaches`, `delete`, `get`, `keys`, `login`, `logout`, `profiles`, `security-log`, `sessions` and `settings`.
+Holds `breaches`, `delete`, `export`, `get`, `keys`, `login`, `logout`, `profiles`, `security-log`, `sessions` and `settings`.
 
 ## `delete`
 
 Delete the account and everything in it: every address, message, contact, event, file and password. It cannot be reactivated.
+
+`proton account export` keeps a copy of everything first.
 
 Proton may refuse before anything is asked. Otherwise you confirm, then give your password. A member of a family or duo plan leaves the plan first.
 
@@ -32,6 +34,31 @@ proton account delete --reason other --message 'Checking the preview' --dry-run
 | `--password-file string` | Read the account password from a file, or - for stdin |
 | `--reason string` | The main reason you are leaving: different-account, too-expensive, missing-feature, other-service, merge, other |
 | `--totp string` | Two-factor code |
+
+## `export`
+
+Write a copy of the account to a directory.
+
+Name the apps to export, or none for all of them: calendar, contacts, drive, mail and pass. The directory has to be new, empty, or one this command wrote before.
+
+Run it again into the same directory to continue a run that stopped, or later to bring the copy up to date. Only what is missing or changed is fetched, and nothing is removed from the copy, not even what you deleted in Proton.
+
+Everything is written decrypted. Only the Pass archive can be locked, with --passphrase-file, and every later run needs the same passphrase.
+
+```
+proton account export [APP...]
+```
+
+```bash
+proton account export --dest-dir ~/proton-backup
+proton account export mail drive --dest-dir ~/proton-backup
+proton account export --dest-dir ~/proton-backup --dry-run
+```
+
+| Flag | Description |
+| --- | --- |
+| `--dest-dir string` | Directory to keep the copy in |
+| `--passphrase-file string` | Read the passphrase that locks the file from a file, or - for stdin |
 
 ## `get`
 
@@ -89,11 +116,9 @@ proton account login --qr
 
 ## `logout`
 
-Discard the saved session for this profile.
+Sign out, ending the session at Proton and removing it from this machine.
 
-The key password on disk is sealed with a key held by Proton, so deleting the session file is enough to make it unreadable.
-
---revoke also invalidates the session at Proton, the same as signing out in a Proton app. Use it if the file may have been copied.
+When Proton cannot be reached, the profile keeps its session and nothing after it is signed out. Run the command again, or pass --local to remove the session from this machine only, leaving it valid at Proton.
 
 ```
 proton account logout
@@ -101,14 +126,14 @@ proton account logout
 
 ```bash
 proton account logout
-proton account logout --revoke
 proton account logout --all
+proton account logout --local
 ```
 
 | Flag | Description |
 | --- | --- |
 | `--all` | Act on everything in scope, rather than a subset |
-| `--revoke` | Also invalidate the session at Proton |
+| `--local` | Remove the session from this machine only, leaving it valid at Proton |
 
 ---
 

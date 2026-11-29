@@ -2,7 +2,7 @@
 
 Sign in once and your password is never asked for again on that machine.
 
-This page covers signing in and out, unattended and two-password sign-in, running several Proton accounts side by side, the sessions Proton holds across your devices, your encryption keys, unlocking data after a password reset, data breaches, your account settings, and deleting the account.
+This page covers signing in and out, unattended and two-password sign-in, running several Proton accounts side by side, the sessions Proton holds across your devices, your encryption keys, unlocking data after a password reset, keeping a copy of the account, data breaches, your account settings, and deleting the account.
 
 For every command and flag, see the reference: [account](account.md), [breaches](breaches.md), [keys](keys.md), [security-log](security-log.md), [sessions](sessions.md), [profiles](profiles.md), [settings](settings.md).
 
@@ -376,15 +376,56 @@ proton account keys reactivate \
     --password-file /run/secrets/proton
 ```
 
+## Keep a copy of your account
+
+`account export` writes everything the account holds into one directory, decrypted:
+
+```bash
+proton account export --dest-dir ~/proton-backup
+```
+
+The directory has to be new, empty, or one an earlier export wrote. Run the same command again to continue a run that stopped, or later to bring the copy up to date: only what is missing or changed is downloaded. Nothing is removed from the copy, so what you delete in Proton stays in it, and putting the copy back brings it back.
+
+Name apps to export only those, and preview what each one holds:
+
+```bash
+proton account export mail drive --dest-dir ~/proton-backup
+proton account export --dest-dir ~/proton-backup --dry-run
+```
+
+| In the copy | What it holds | How to put it back |
+| --- | --- | --- |
+| `mail/` | One `.eml` per message, a `.metadata.json` beside each with its folder, labels and read state, and `labels.json` | The restore option of the Proton Mail Export Tool reads this directory |
+| `drive/My files/` | Your files and folders, with the modification time each has in Drive | `proton drive items upload --recursive` |
+| `drive/Computers/` | One directory per computer that syncs to Drive | `proton drive items upload --recursive` |
+| `drive/Photos/` | The photo library, one directory per year | `proton drive photos upload` |
+| `calendar/` | One `.ics` file per calendar you own | `proton calendar events import` |
+| `contacts/contacts.vcf` | Every contact | `proton contacts import` |
+| `pass/proton-pass-export.zip` | The vaults you own, with their attachments | `proton pass import` |
+
+Files in the Drive trash, Proton Docs and Sheets, and vaults and calendars somebody shared with you are not in the copy.
+
+The Pass archive holds every password in the clear unless you lock it:
+
+```bash
+proton account export --dest-dir ~/proton-backup --passphrase-file ~/.backup-passphrase
+```
+
+Every later run needs the same passphrase. A run without it, or with another one, is refused and leaves the archive as it is. To lock the archive with a new passphrase, move `pass/proton-pass-export.zip` away and run the export again.
+
+A calendar file that no longer reads back is left as it is and named in a warning. Move it away and run the export again to write it afresh.
+
 ## Sign out
 
 ```bash
-proton account logout              # forget the session on this machine
-proton account logout --revoke     # also invalidate it at Proton
+proton account logout              # end the session at Proton and remove it here
 proton account logout --all        # every profile on this machine
+proton account logout --local      # remove it here only; it stays valid at Proton
 ```
 
-Revoking also makes a leaked copy of the session file worthless.
+Signing out makes a leaked copy of the session file worthless. `proton account profiles delete` ends the session the same way before it removes the profile.
+
+When Proton cannot be reached, the profile keeps its session and the error names it. Run the command again once Proton answers, or pass `--local`.
 
 ## More than one account
 

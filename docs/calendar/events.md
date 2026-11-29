@@ -14,6 +14,8 @@ Create an event.
 
 Without --end or --duration an event lasts as long as the calendar it is made in says a new event lasts, which `settings calendars get` shows; an all-day event lasts a day.
 
+--meet gives the event a Proton Meet link, printed below the confirmation. An event with an --attendee gets one anyway while `settings set auto-add-meet-links` is on, and --no-meet leaves it out.
+
 --color gives an event a color of its own; without one it is drawn in its calendar's. Once it has one there is no way back. A color of its own is a paid feature: on a free account it is stored but not drawn.
 
 ```
@@ -27,6 +29,8 @@ proton calendar events create --title Holiday --start 2026-07-01 --all-day --cal
 proton calendar events create --title 'Design review' --start 2026-04-20T10:00 --end 2026-04-20T10:45 --attendee jane@example.com --location 'Room 3'
 proton calendar events create --title Renewal --start 2026-09-01T09:00 --remind 1d:email
 proton calendar events create --title Deadline --start 2026-04-30T17:00 --duration 1h --color strawberry
+proton calendar events create --title 'Design review' --start 2026-11-03T10:00 --duration 30m --meet
+proton calendar events create --title 'Coffee' --start 2026-11-03T15:00 --attendee jane@example.com --no-meet
 ```
 
 | Flag | Description |
@@ -39,10 +43,12 @@ proton calendar events create --title Deadline --start 2026-04-30T17:00 --durati
 | `--duration string` | Set how long it lasts (e.g. 15m, 1h, 2h30m, 3d) |
 | `--end string` | Set the end: the last day it runs through, or a day and a time |
 | `--location string` | Set where it is |
+| `--meet` | Give it a Proton Meet link |
+| `--no-meet` | Leave out the Proton Meet link your settings would add |
 | `--remind stringArray` | Remind this long before the start, as DURATION or DURATION:email (repeatable) |
 | `--rrule string` | Set the recurrence rule, e.g. FREQ=WEEKLY;COUNT=10 |
 | `--start string` | Set the start: a day, or a day and a time (2026-04-16, 2026-04-16T14:00, or full RFC 3339) |
-| `--status string` | Set whether it is going ahead: confirmed, tentative, cancelled |
+| `--status string` | Set whether it is going ahead: confirmed, cancelled |
 | `--title string` | Set the title |
 
 ## `delete`
@@ -68,7 +74,7 @@ proton calendar events delete 4f2a1b9c@2026-05-04T09:00 --onwards
 
 Write events out as an .ics file.
 
-With neither --after nor --before it covers the next 30 days, starting today. With one of them, it covers the 30 days starting or ending there.
+With neither --after nor --before it covers the next 30 days, starting today. With one of them, it covers the 30 days starting or ending there. --all covers every event, whenever it is.
 
 A recurring series is written once, with its rule, so another client reads it back as the same series.
 
@@ -79,11 +85,13 @@ proton calendar events export
 ```bash
 proton calendar events export --after 2026-01-01 --before 2026-12-31 --dest year.ics
 proton calendar events export --calendar Work --dest - > work.ics
+proton calendar events export --calendar Work --all --dest-dir .
 ```
 
 | Flag | Description |
 | --- | --- |
 | `--after string` | First day to include (YYYY-MM-DD) |
+| `--all` | Act on everything in scope, rather than a subset |
 | `--before string` | Last day to include (YYYY-MM-DD) |
 | `--calendar string` | Which calendar, by name or ID (default: all of them) |
 | `--dest string` | Write to this path, or - for stdout |
@@ -93,6 +101,8 @@ proton calendar events export --calendar Work --dest - > work.ics
 ## `get`
 
 Show one event, decrypted.
+
+Each attendee is listed with their answer: accepted, tentative, declined or pending. Somebody outside Proton answers by email, and the answer shows once that email is opened in Proton Mail or with `mail messages get`.
 
 ```
 proton calendar events get REF
@@ -186,6 +196,8 @@ Anything you do not mention is left alone, including the reminders and the recur
 
 A reference that names one occurrence of a recurring event changes only that occurrence. Add --onwards to change it and every later one, or drop the @ part of the reference to change the whole series, which --dry-run will show you before you do.
 
+--meet gives the event a Proton Meet link, printed below the confirmation. --no-meet takes it off and deletes its meeting, except on one occurrence or with --onwards, where the series keeps the meeting.
+
 --color gives an event a color of its own; without one it is drawn in its calendar's. Once it has one there is no way back. A color of its own is a paid feature: on a free account it is stored but not drawn.
 
 ```
@@ -199,6 +211,8 @@ proton calendar events update 4f2a1b9c@2026-04-22T09:00 --title Standup --onward
 proton calendar events update Offsite --all-day
 proton calendar events update Offsite --all-day=false --start 2026-07-01T09:00 --end 2026-07-01T17:00
 proton calendar events update Dentist --color pacific
+proton calendar events update 'Design review' --meet
+proton calendar events update 'Design review' --no-meet
 ```
 
 | Flag | Description |
@@ -209,12 +223,14 @@ proton calendar events update Dentist --color pacific
 | `--duration string` | Replace how long it lasts (e.g. 15m, 1h, 2h30m, 3d) |
 | `--end string` | Replace the end: the last day it runs through, or a day and a time |
 | `--location string` | Replace where it is |
+| `--meet` | Give it a Proton Meet link |
+| `--no-meet` | Take its Proton Meet link off |
 | `--no-remind` | Remove the reminders |
 | `--onwards` | Also change every later occurrence of the series |
 | `--remind stringArray` | Remind this long before the start, as DURATION or DURATION:email (repeatable) |
 | `--rrule string` | Replace the recurrence rule, e.g. FREQ=WEEKLY;COUNT=10 |
 | `--start string` | Replace the start: a day, or a day and a time (2026-04-16, 2026-04-16T14:00, or full RFC 3339) |
-| `--status string` | Replace whether it is going ahead: confirmed, tentative, cancelled |
+| `--status string` | Replace whether it is going ahead: confirmed, cancelled |
 | `--title string` | Replace the title |
 
 ---
