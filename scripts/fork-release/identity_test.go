@@ -207,9 +207,10 @@ func TestBuildRecipeIsTheOneTheTestsRun(t *testing.T) {
 }
 
 // copyInternalSources copies the non-test Go files under the product's internal
-// directory into the scratch clone, at the same paths. The helper imports
-// internal/selfmanage (for the names of the release binaries), and that package
-// imports others under internal, so a scratch build needs them all.
+// directory, and the release key that internal/selfmanage embeds, into the
+// scratch clone, at the same paths. The helper imports internal/selfmanage (for
+// the names of the release binaries), and that package imports others under
+// internal, so a scratch build needs them all.
 func copyInternalSources(t *testing.T, s *scratch) {
 	t.Helper()
 	root := filepath.Join("..", "..", "internal")
@@ -217,7 +218,10 @@ func copyInternalSources(t *testing.T, s *scratch) {
 		if err != nil {
 			return err
 		}
-		if e.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+		if e.IsDir() || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		if !strings.HasSuffix(path, ".go") && e.Name() != "release-key.asc" {
 			return nil
 		}
 		rel, err := filepath.Rel(root, path)
