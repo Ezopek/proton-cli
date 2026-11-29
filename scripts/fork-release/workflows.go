@@ -41,14 +41,14 @@ var publisherJobs = []string{"apt-repo", "apt-deploy", "npm-publish"}
 // heldDisabledWorkflows are the Upstream workflows the platform keeps off in
 // this fork. The mirror profile accepts them with any content, because nothing
 // runs them, and holds only a trigger that a tag push could still reach.
-var heldDisabledWorkflows = []string{"release.yml", "openapi-sync.yml", "stats.yml", "web.yml"}
+var heldDisabledWorkflows = []string{"release.yml", "openapi-sync.yml", "stats.yml", "web.yml", "apt.yml"}
 
 // workflowRules selects the rule set for the .github/ checks. With neither
 // field set, only ci.yml may exist. allowForkRelease grants the exceptions of
 // fork-release.yml to the release profile, which also permits fork-gate.yml
 // under the common rules, with no exceptions. mirror selects the mirror profile,
 // for raw Upstream-shaped trees: fork-release.yml is then not a permitted
-// workflow at all, and the four held-disabled names are.
+// workflow at all, and the five held-disabled names are.
 type workflowRules struct {
 	allowForkRelease bool
 	mirror           bool
