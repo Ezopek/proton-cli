@@ -1,6 +1,6 @@
 # Ezopek/proton-cli — fork rules
 
-This is the operator's fork of [`roman-16/proton-cli`](https://github.com/roman-16/proton-cli) (Upstream, MIT). It exists to supply the Backend binary for [`Ezopek/ezop-proton-calendar-mcp`](https://github.com/Ezopek/ezop-proton-calendar-mcp), a local MCP server for Proton Calendar. That server's PRD records why the fork exists and what it should fix (PRD §7, addendum §B and §F). It also supplies the Backend for the operator's private plugin for Proton Pass. Gaps and patches are tracked as GitHub issues in this repository; product direction and stages live in the internal wiki.
+This is the operator's fork of [`roman-16/proton-cli`](https://github.com/roman-16/proton-cli) (Upstream, MIT). It exists to supply the Backend binary for [`Ezopek/ezop-proton-calendar-mcp`](https://github.com/Ezopek/ezop-proton-calendar-mcp), a local MCP server for Proton Calendar. That server's PRD records why the fork exists and what it should fix (PRD §7, addendum §B and §F). It also supplies the Backend for [`Ezopek/proton-pass-mcp`](https://github.com/Ezopek/proton-pass-mcp), the MCP server for Proton Pass, which pins a fork release. Gaps and patches are tracked as GitHub issues in this repository; product direction and stages live in the internal wiki.
 
 This file is the only place where the fork's own conventions are written down. Everything else in the repository is Upstream's: its README, AGENTS.md, CONTRIBUTING.md and docs apply unchanged unless this file says otherwise.
 
