@@ -525,3 +525,36 @@ func TestCheckMirrorReadsOnlyGithub(t *testing.T) {
 		}
 	}
 }
+
+// TestUpstreamV560Mirror pins the Upstream v5.6.0 .github tree (commit
+// d1de5377e973a2d686c638bfba3693a2b13029f5, which adds apt.yml and bumps two
+// actions in ci.yml): the mirror profile passes it and the release profile
+// still holds apt.yml.
+func TestUpstreamV560Mirror(t *testing.T) {
+	root := filepath.Join("testdata", "v5.6.0", "github")
+	tree := fstest.MapFS{}
+	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		rel, _ := filepath.Rel(root, p)
+		tree[".github/"+filepath.ToSlash(rel)] = &fstest.MapFile{Data: data}
+		return err
+	})
+	if err != nil || len(tree) != 8 {
+		t.Fatalf("read %d files (err %v), want 8", len(tree), err)
+	}
+	if got := CheckMirror(tree); len(got) != 0 {
+		t.Fatalf("mirror findings:\n%s", details(got))
+	}
+	held := false
+	for _, f := range CheckRelease(tree) {
+		if f.Rule == "workflow-set" && strings.HasSuffix(f.Path, "/apt.yml") {
+			held = true
+		}
+	}
+	if !held {
+		t.Fatal("release does not hold apt.yml")
+	}
+}

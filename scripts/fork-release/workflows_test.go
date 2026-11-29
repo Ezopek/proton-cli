@@ -637,7 +637,7 @@ var mirrorRules = workflowRules{mirror: true}
 
 func TestCheckWorkflowsMirror(t *testing.T) {
 	ci := string(fixture(t, "ci.yml"))
-	heldDisabled := []string{"release.yml", "openapi-sync.yml", "stats.yml", "web.yml"}
+	heldDisabled := []string{"release.yml", "openapi-sync.yml", "stats.yml", "web.yml", "apt.yml"}
 
 	t.Run("the permitted set is ci.yml and the four held-disabled names", func(t *testing.T) {
 		got := mirrorRules.permitted()
