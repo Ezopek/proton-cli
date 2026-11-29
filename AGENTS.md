@@ -140,7 +140,7 @@ Fork of Upstream proton-cli (Go, cobra, GoReleaser) that supplies the Backend bi
 
 ## Running and verifying
 
-- Run `just lint` and `just test-fast` with the versions pinned in `devbox.lock` (Go 1.27.0, golangci-lint 2.13.1) through `devbox shell` or `devbox run`; newer Go or golangci-lint fail `just lint` on unchanged code.
+- Run `just lint` and `just test-fast` with the versions pinned in `devbox.lock` (Go 1.27.3, golangci-lint 2.15.0) through `devbox shell` or `devbox run`; newer Go or golangci-lint fail `just lint` on unchanged code.
 - Check the fork version string on a GoReleaser artifact (`just snapshot` or a release), not on `just build`, which passes no ldflags and reports `dev`.
 
 <!-- /bmad:context -->
