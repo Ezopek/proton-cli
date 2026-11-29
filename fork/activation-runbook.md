@@ -315,7 +315,7 @@ the clear yes above is not available here. Nothing more is claimed about Q1.
 | Path | Pass |
 | --- | --- |
 | `web.yml` | no run in the window and, if it registers, not left `active` (section 2.7a); not registered is accepted. A run of it is a stop |
-| `release.yml`, `openapi-sync.yml`, `stats.yml` | `disabled_manually`, or not registered (404) once Actions are on: their `schedule`, `workflow_run` and dispatch triggers need the file on the default branch (`ezop`), where they do not exist (documented rule). `active` is not a pass: disable it by id |
+| `release.yml`, `openapi-sync.yml`, `stats.yml`, `apt.yml` | `disabled_manually`, or not registered (404) once Actions are on: their `schedule`, `workflow_run` and dispatch triggers need the file on the default branch (`ezop`), where they do not exist (documented rule). `active` is not a pass: disable it by id |
 
 `web.yml` differs because it also has a `push` trigger that reads `main`'s own
 file, so being absent from the default branch does not stop it.
@@ -1972,7 +1972,7 @@ U=$(git rev-parse FETCH_HEAD)                          # record U; use it, and n
 git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
 M=$(git ls-remote origin refs/heads/main | cut -f 1)
 git cat-file -e "$M^{commit}" && git merge-base --is-ancestor "$M" "$U" && echo "fast-forward only"
-for f in release.yml openapi-sync.yml stats.yml web.yml; do printf '%s ' "$f"; gh api --hostname github.com --method GET -H "$GHV" "repos/Ezopek/proton-cli/actions/workflows/$f" | jq -r '.state'; done
+for f in release.yml openapi-sync.yml stats.yml web.yml apt.yml; do printf '%s ' "$f"; gh api --hostname github.com --method GET -H "$GHV" "repos/Ezopek/proton-cli/actions/workflows/$f" | jq -r '.state'; done
 git diff --no-renames --name-status "$M" "$U" -- .github
 git diff --no-renames --name-only "$M" "$U" -- .github | grep -v '^\.github/ISSUE_TEMPLATE/'
 "$FR" guard --profile mirror "$U"
@@ -1982,7 +1982,7 @@ Pass:
 
 - the ancestry check prints `fast-forward only` (anything else: stop, `main`
   is never rewound);
-- the four states read `disabled_manually`;
+- the five states read `disabled_manually`;
 - `guard --profile mirror "$U"` prints `checked <U>` (the full SHA, equal to
   `U`) and `mirror: pass`, with nothing held. If it does not pass, the update is
   not applied and `main` lags behind. A held item is released only through a
@@ -2027,12 +2027,12 @@ git ls-remote --refs origin 'refs/tags/v*-ezop.*' | cut -f 2 | sed 's|^refs/tags
 4. Read back every new path as disabled and every changed disabled path as still
    `disabled_manually`. Whether a newly arrived workflow is registered and can
    be disabled while Actions are off is Q2, and it can only be observed after the
-   push. For a path of the four that is new (listed `A` by the first `git diff`),
+   push. For a path of the five that is new (listed `A` by the first `git diff`),
    if its state is not `disabled_manually`, disable it (**Manual Operator
    write**, the call of step 2.2) and read it back. If Q2 fails, Actions stay
    off, the Operator decides, and `main` is never rewound.
 5. Run the full preflight (section 3), including the ref sweep.
-6. Enable Actions, last, and read the four states back (steps 2.7 and 2.8). A new
+6. Enable Actions, last, and read the five states back (steps 2.7 and 2.8). A new
    Verified Activation is needed, with new activation evidence, and no Release
    Tag is pushed before it.
 
@@ -2113,6 +2113,10 @@ git ls-remote --refs origin 'refs/tags/v*-ezop.*' | cut -f 2 | sed 's|^refs/tags
 
 Pass: every token is `verified` or `abandoned` (`invalid` is terminal and not
 open). Stop: any `none` or `unknown`.
+
+Before rebasing, run `"$FR" guard --profile mirror` on the commit the new Upstream tag
+peels to, with a helper built from the current `ezop`. If anything is held, land the
+reviewed list change on `ezop` first, then rebase.
 
 Do the rebase as local work, dropping any patch Upstream now ships and removing
 any new Upstream workflow file in a fork commit. Then, with `NEW` the rebased
