@@ -24,7 +24,7 @@
           __structuredAttrs = true;
 
           src = self;
-          vendorHash = "sha256-1nvxDe8O3wlbCXixdIg97qaQg6uqdIxRAKszML2CB0A=";
+          vendorHash = "sha256-LV0EUcLDkS1b7H/uZGOetEmhXFz/m/dQ4NrRy2jcMbo=";
 
           subPackages = [ "cmd/proton" ];
 
